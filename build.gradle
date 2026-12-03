@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application' version '8.13.2' apply false
+    id 'com.android.library' version '8.13.2' apply false
+}
+// Align AndroidX transitive dependencies to compatible cached releases.
+subprojects {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { d ->
+            if (d.requested.group == 'androidx.lifecycle' &&
+                d.requested.name in ['lifecycle-runtime-android', 'lifecycle-common-jvm'] && d.requested.version == '2.8.0')
+                d.useVersion('2.8.7')
+            if (d.requested.group == 'androidx.collection' && d.requested.name == 'collection')
+                d.useTarget('androidx.collection:collection-jvm:1.4.2')
+
+            if (d.requested.group == 'androidx.annotation' &&
+                d.requested.name == 'annotation-experimental' && d.requested.version == '1.3.1')
+                d.useVersion('1.4.1')
+        }
+    }
+}

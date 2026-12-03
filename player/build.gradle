@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.library'
+    id 'maven-publish'
+}
+android {
+    namespace 'dev.beason.player'
+    compileSdk 36
+    defaultConfig { minSdk 23 }
+    publishing { singleVariant("release") { withSourcesJar() } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    api('androidx.media3:media3-session:1.11.0') {
+        exclude group: 'androidx.collection', module: 'collection'
+    }
+    implementation('androidx.media3:media3-exoplayer:1.11.0') {
+        exclude group: 'androidx.collection', module: 'collection'
+    }
+    // Carry the runtime alignment to external consumers, not only the demo build.
+    implementation 'androidx.lifecycle:lifecycle-runtime-android:2.8.7'
+    implementation 'androidx.annotation:annotation-experimental:1.4.1'
+    implementation 'androidx.collection:collection-jvm:1.4.2'
+}
+
+def groupPrefix = providers.environmentVariable('GROUP').orElse('com.github.beasonxu')
+def repositoryName = providers.environmentVariable('ARTIFACT').orElse('TelegramAudioPlayerModule')
+def publicationVersion = providers.environmentVariable('VERSION').orElse('v0.3.0')
+
+publishing {
+    publications {
+        release(MavenPublication) {
+            groupId = groupPrefix.get() + '.' + repositoryName.get()
+            artifactId = 'player'
+            version = publicationVersion.get()
+            pom {
+                name = 'Standalone Telegram-style Android AV player'
+                description = 'Independent audio and video player UI module derived from Telegram Android.'
+                licenses {
+                    license {
+                        name = 'GNU General Public License v2.0 or later'
+                        url = 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html'
+                    }
+                }
+            }
+        }
+    }
+}
+afterEvaluate {
+    publishing.publications.release.from components.release
+}
